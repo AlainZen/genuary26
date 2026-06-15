@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GENUARY 2026 — Alain Sliman</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #060608;
+      --fg: #e8e4d9;
+      --accent: #b8ff2a;
+      --accent2: #ff2d6b;
+      --dim: #222228;
+      --mid: #666;
+      --card-bg: #0c0c10;
+    }
+
+    html { scroll-behavior: smooth; cursor: none; }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: 'Space Mono', monospace;
+      overflow-x: hidden;
+    }
+
+    /* CUSTOM CURSOR */
+    #cursor {
+      width: 12px; height: 12px;
+      background: var(--accent);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.1s, height 0.1s, background 0.1s;
+      mix-blend-mode: difference;
+    }
+    #cursor-ring {
+      width: 36px; height: 36px;
+      border: 1px solid var(--accent);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: all 0.12s ease-out;
+      opacity: 0.6;
+    }
+    body:has(a:hover) #cursor, body:has(.card:hover) #cursor { width: 20px; height: 20px; }
+    body:has(a:hover) #cursor-ring, body:has(.card:hover) #cursor-ring { width: 50px; height: 50px; opacity: 0.3; }
+
+    /* NOISE OVERLAY */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.4;
+    }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      padding: 0;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--dim);
+    }
+
+    .hero-canvas-bg {
+      position: absolute;
+      inset: 0;
+      opacity: 0.15;
+    }
+
+    .hero-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 4rem 3rem 3rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-tag {
+      font-size: 0.62rem;
+      letter-spacing: 0.3em;
+      color: var(--accent);
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .hero-tag::after {
+      content: '';
+      flex: 1;
+      max-width: 200px;
+      height: 1px;
+      background: var(--accent);
+      opacity: 0.4;
+    }
+
+    .hero-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(4rem, 14vw, 11rem);
+      font-weight: 800;
+      line-height: 0.85;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-title .line1 { color: var(--fg); display: block; }
+    .hero-title .line2 {
+      color: transparent;
+      -webkit-text-stroke: 1.5px var(--accent);
+      display: block;
+    }
+
+    .hero-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 1.5rem 3rem;
+      border-top: 1px solid var(--dim);
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-desc {
+      font-size: 0.72rem;
+      color: var(--mid);
+      line-height: 1.8;
+      max-width: 320px;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 2.5rem;
+    }
+    .stat { text-align: right; }
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--fg);
+      display: block;
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.6rem;
+      color: var(--mid);
+      letter-spacing: 0.15em;
+    }
+
+    /* SCROLL CTA */
+    .scroll-cta {
+      position: absolute;
+      bottom: 5rem;
+      right: 3rem;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.6rem;
+      color: var(--mid);
+      letter-spacing: 0.2em;
+      animation: bounce 2s infinite;
+    }
+    .scroll-cta::after {
+      content: '↓';
+      font-size: 1.2rem;
+      color: var(--accent);
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(6px); }
+    }
+
+    /* TICKER */
+    .ticker-wrap {
+      overflow: hidden;
+      border-bottom: 1px solid var(--dim);
+      padding: 0.75rem 0;
+      background: var(--accent);
+    }
+    .ticker {
+      display: flex;
+      gap: 3rem;
+      animation: ticker 24s linear infinite;
+      width: max-content;
+    }
+    .ticker span {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--bg);
+      white-space: nowrap;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* SECTION HEADER */
+    .section-header {
+      padding: 3.5rem 3rem 2rem;
+      border-bottom: 1px solid var(--dim);
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+    }
+    .section-header h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .section-count {
+      font-size: 0.62rem;
+      color: var(--accent);
+      letter-spacing: 0.15em;
+    }
+
+    /* GRID */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    }
+
+    .card {
+      border-right: 1px solid var(--dim);
+      border-bottom: 1px solid var(--dim);
+      cursor: none;
+      transition: background 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--accent);
+      opacity: 0;
+      transition: opacity 0.25s;
+      pointer-events: none;
+    }
+    .card:hover::after { opacity: 0.04; }
+    .card:hover .card-day { color: var(--accent2); }
+
+    .card-thumb {
+      width: 100%;
+      aspect-ratio: 1;
+      background: #08080c;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-thumb iframe {
+      width: 200%; height: 200%;
+      transform: scale(0.5);
+      transform-origin: top left;
+      border: none;
+      pointer-events: none;
+    }
+    .card-thumb .overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 60%, #08080c 100%);
+    }
+
+    .card-info {
+      padding: 0.9rem 1rem 1rem;
+      border-top: 1px solid var(--dim);
+    }
+    .card-day {
+      font-size: 0.6rem;
+      color: var(--mid);
+      letter-spacing: 0.15em;
+      margin-bottom: 0.25rem;
+      transition: color 0.2s;
+    }
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--fg);
+      line-height: 1.3;
+    }
+
+    /* MODAL */
+    .modal-bg {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.95);
+      z-index: 500;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      backdrop-filter: blur(8px);
+    }
+    .modal-bg.open { display: flex; }
+
+    .modal {
+      background: var(--card-bg);
+      border: 1px solid var(--dim);
+      width: min(860px, 100%);
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--dim);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .modal-day { font-size: 0.6rem; color: var(--accent); letter-spacing: 0.15em; }
+    .modal-title-text { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; }
+    .modal-close {
+      background: none;
+      border: 1px solid var(--dim);
+      color: var(--fg);
+      font-family: 'Space Mono', monospace;
+      padding: 0.35rem 0.9rem;
+      cursor: pointer;
+      font-size: 0.7rem;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .modal-close:hover { border-color: var(--accent2); color: var(--accent2); }
+
+    .modal-frame { width: 100%; height: 460px; border: none; background: #000; }
+
+    .modal-footer {
+      padding: 0.8rem 1.5rem;
+      border-top: 1px solid var(--dim);
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+    .modal-btn {
+      background: none;
+      border: 1px solid var(--dim);
+      color: var(--mid);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      padding: 0.3rem 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      letter-spacing: 0.05em;
+    }
+    .modal-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+    .code-block {
+      display: none;
+      background: #050508;
+      padding: 1.5rem;
+      font-size: 0.68rem;
+      line-height: 1.7;
+      color: #7a7a8a;
+      overflow: auto;
+      max-height: 260px;
+      white-space: pre;
+      border-top: 1px solid var(--dim);
+    }
+    .code-block.open { display: block; }
+    .code-block .kw { color: var(--accent); }
+    .code-block .cm { color: #444; }
+
+    /* ABOUT */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--dim);
+    }
+    @media (max-width: 640px) { .about-grid { grid-template-columns: 1fr; } }
+
+    .about-cell {
+      padding: 3.5rem 3rem;
+      border-right: 1px solid var(--dim);
+    }
+    .about-cell:last-child { border-right: none; }
+
+    .about-eyebrow {
+      font-size: 0.6rem;
+      color: var(--accent);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+    }
+    .about-cell h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-bottom: 1.2rem;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+    .about-cell p {
+      font-size: 0.75rem;
+      color: var(--mid);
+      line-height: 1.9;
+    }
+    .about-cell a {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.15s;
+    }
+    .about-cell a:hover { border-bottom-color: var(--accent); }
+
+    /* CONTACT LINKS */
+    .contact-links {
+      margin-top: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .contact-link {
+      font-size: 0.7rem;
+      color: var(--mid);
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .contact-link:hover { color: var(--fg); }
+    .contact-link::before {
+      content: '→';
+      color: var(--accent);
+      font-size: 0.7rem;
+    }
+
+    /* FOOTER */
+    footer {
+      padding: 1.5rem 3rem;
+      border-top: 1px solid var(--dim);
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.6rem;
+      color: #333;
+    }
+
+    /* CHATBOT */
+    .chat-toggle {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 400;
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.75rem 1.3rem;
+      cursor: none;
+      letter-spacing: 0.08em;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .chat-toggle:hover { background: #ccff44; transform: translateY(-2px); }
+    .chat-toggle.active { background: var(--accent2); color: #fff; }
+
+    .chatbox {
+      position: fixed;
+      bottom: 5.5rem;
+      right: 1.5rem;
+      z-index: 400;
+      width: 320px;
+      background: var(--card-bg);
+      border: 1px solid var(--dim);
+      display: none;
+      flex-direction: column;
+      max-height: 460px;
+      box-shadow: 0 0 60px rgba(0,0,0,0.8);
+    }
+    .chatbox.open { display: flex; }
+
+    .chat-header {
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid var(--dim);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: #0a0a0e;
+    }
+    .chat-dot {
+      width: 7px; height: 7px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse-dot 1.6s infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(184,255,42,0.4); }
+      50% { opacity: 0.5; box-shadow: 0 0 0 4px rgba(184,255,42,0); }
+    }
+    .chat-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .chat-sub { font-size: 0.58rem; color: var(--mid); margin-left: auto; }
+
+    .chat-msgs {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      scrollbar-width: thin;
+      scrollbar-color: var(--dim) transparent;
+    }
+    .msg {
+      max-width: 88%;
+      padding: 0.55rem 0.85rem;
+      font-size: 0.7rem;
+      line-height: 1.6;
+    }
+    .msg.bot {
+      background: #141418;
+      border: 1px solid var(--dim);
+      align-self: flex-start;
+      color: var(--fg);
+    }
+    .msg.user {
+      background: var(--accent);
+      color: var(--bg);
+      align-self: flex-end;
+      font-weight: 700;
+    }
+
+    .chat-sugs {
+      padding: 0.5rem;
+      border-top: 1px solid var(--dim);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      background: #08080c;
+    }
+    .sug {
+      font-size: 0.6rem;
+      padding: 0.2rem 0.6rem;
+      border: 1px solid #2a2a30;
+      color: #555;
+      cursor: none;
+      background: none;
+      font-family: 'Space Mono', monospace;
+      transition: all 0.15s;
+    }
+    .sug:hover { border-color: var(--accent); color: var(--accent); }
+
+    .chat-input-row {
+      display: flex;
+      border-top: 1px solid var(--dim);
+    }
+    .chat-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--fg);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      padding: 0.7rem 0.9rem;
+      outline: none;
+    }
+    .chat-input::placeholder { color: #333; }
+    .chat-send {
+      background: none;
+      border: none;
+      border-left: 1px solid var(--dim);
+      color: var(--accent);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      padding: 0 1rem;
+      cursor: none;
+      transition: background 0.15s;
+    }
+    .chat-send:hover { background: #141418; }
+
+    /* TYPING INDICATOR */
+    .typing {
+      display: flex;
+      gap: 4px;
+      padding: 0.55rem 0.85rem;
+      background: #141418;
+      border: 1px solid var(--dim);
+      align-self: flex-start;
+      max-width: 60px;
+    }
+    .typing span {
+      width: 5px; height: 5px;
+      background: var(--mid);
+      border-radius: 50%;
+      animation: type-bounce 1.2s infinite;
+    }
+    .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes type-bounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- HERO avec canvas bg -->
+<section class="hero">
+  <canvas id="hero-canvas" class="hero-canvas-bg"></canvas>
+  <div class="hero-content">
+    <p class="hero-tag">// ALAIN SLIMAN — IIM DIGITAL SCHOOL — PARIS — 2026</p>
+    <h1 class="hero-title">
+      <span class="line1">GENUARY</span>
+      <span class="line2">2026</span>
+    </h1>
+  </div>
+  <div class="hero-bottom">
+    <p class="hero-desc">
+      31 jours. 31 contraintes. 31 sketches génératifs en p5.js.<br>
+      Code comme médium artistique. Algorithmes comme pinceau.
+    </p>
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-num">31</span>
+        <span class="stat-label">SKETCHES</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">JAN</span>
+        <span class="stat-label">2026</span>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-cta">SCROLL</div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker">
+    <span>ONE COLOR ONE SHAPE</span><span>✦</span>
+    <span>CRAZY AUTOMATON</span><span>✦</span>
+    <span>A CITY</span><span>✦</span>
+    <span>BOOLEAN ALGEBRA</span><span>✦</span>
+    <span>BAUHAUS POSTER</span><span>✦</span>
+    <span>RECURSIVE GRIDS</span><span>✦</span>
+    <span>GENETIC EVOLUTION</span><span>✦</span>
+    <span>GLSL SHADER</span><span>✦</span>
+    <span>SELF PORTRAIT</span><span>✦</span>
+    <span>POLAR COORDINATES</span><span>✦</span>
+    <span>ORDER AND DISORDER</span><span>✦</span>
+    <span>ONE COLOR ONE SHAPE</span><span>✦</span>
+    <span>CRAZY AUTOMATON</span><span>✦</span>
+    <span>A CITY</span><span>✦</span>
+    <span>BOOLEAN ALGEBRA</span><span>✦</span>
+    <span>BAUHAUS POSTER</span><span>✦</span>
+    <span>RECURSIVE GRIDS</span><span>✦</span>
+    <span>GENETIC EVOLUTION</span><span>✦</span>
+    <span>GLSL SHADER</span><span>✦</span>
+    <span>SELF PORTRAIT</span><span>✦</span>
+    <span>POLAR COORDINATES</span><span>✦</span>
+    <span>ORDER AND DISORDER</span><span>✦</span>
+  </div>
+</div>
+
+<!-- GALLERY -->
+<div class="section-header">
+  <h2>Les sketches</h2>
+  <span class="section-count">// 31 ŒUVRES</span>
+</div>
+<div class="grid" id="gallery"></div>
+
+<!-- ABOUT -->
+<div class="section-header">
+  <h2>À propos</h2>
+</div>
+<div class="about-grid">
+  <div class="about-cell">
+    <p class="about-eyebrow">// Qui</p>
+    <h3>Alain Sliman<br>aka AlainZen</h3>
+    <p>
+      Étudiant en Bachelor Chef de Projet Transition Numérique
+      à l'IIM Digital School Paris. Je code ce que d'autres dessinent —
+      algorithmes, boucles, et un peu de chaos contrôlé.
+      Genuary 2026 c'est mon premier défi créatif de ce genre :
+      une contrainte par jour, un sketch par jour, tout le mois de janvier.
+    </p>
+    <div class="contact-links">
+      <a class="contact-link" href="mailto:alainzensliman@gmail.com">alainzensliman@gmail.com</a>
+      <a class="contact-link" href="https://github.com/AlainZen" target="_blank">github.com/AlainZen</a>
+    </div>
+  </div>
+  <div class="about-cell">
+    <p class="about-eyebrow">// L'art génératif</p>
+    <h3>Le code<br>comme pinceau</h3>
+    <p>
+      L'art génératif utilise des algorithmes, des règles mathématiques
+      et du hasard contrôlé pour produire des œuvres visuelles.
+      Le programme est l'artiste : tu définis les contraintes,
+      le code fait le reste. Chaque paramètre change tout.
+      <br><br>
+      p5.js rend ça accessible : quelques dizaines de lignes
+      pour générer des fractales, des automates cellulaires,
+      des simulations de shader. Infini dans une boucle for.
+    </p>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <span>© 2026 Alain Sliman — GENUARY</span>
+  <span>IIM Digital School // Paris // p5.js + v3ga lib</span>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-day" id="modal-day"></div>
+        <div class="modal-title-text" id="modal-title"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">[ × ]</button>
+    </div>
+    <iframe class="modal-frame" id="modal-frame" src=""></iframe>
+    <div class="modal-footer">
+      <button class="modal-btn" onclick="toggleCode()">{ voir le code }</button>
+      <button class="modal-btn" onclick="reloadFrame()">↺ relancer</button>
+    </div>
+    <pre class="code-block" id="code-block"></pre>
+  </div>
+</div>
+
+<!-- CHATBOT -->
+<button class="chat-toggle" id="chat-toggle-btn" onclick="toggleChat()">[ G26·BOT ]</button>
+<div class="chatbox" id="chatbox">
+  <div class="chat-header">
+    <div class="chat-dot"></div>
+    <span class="chat-name">G26·BOT</span>
+    <span class="chat-sub">non-IA · hardcoded</span>
+  </div>
+  <div class="chat-msgs" id="chat-msgs">
+    <div class="msg bot">Salut. Je connais tous les 31 sketches Genuary 2026 d'Alain. Pose-moi une question.</div>
+  </div>
+  <div class="chat-sugs">
+    <button class="sug" onclick="askSug(this)">Ton favori ?</button>
+    <button class="sug" onclick="askSug(this)">Jour 26 ?</button>
+    <button class="sug" onclick="askSug(this)">C'est quoi le projet ?</button>
+    <button class="sug" onclick="askSug(this)">Contact ?</button>
+  </div>
+  <div class="chat-input-row">
+    <input class="chat-input" id="chat-input" placeholder="ta question..." onkeydown="if(event.key==='Enter')sendMsg()" />
+    <button class="chat-send" onclick="sendMsg()">↵</button>
+  </div>
+</div>
+
+<script>
+// ── CURSOR ──
+const cur = document.getElementById('cursor');
+const curRing = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+function animCursor() {
+  cur.style.left = mx + 'px'; cur.style.top = my + 'px';
+  rx += (mx - rx) * 0.15; ry += (my - ry) * 0.15;
+  curRing.style.left = rx + 'px'; curRing.style.top = ry + 'px';
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+
+// ── HERO CANVAS ──
+(function() {
+  const canvas = document.getElementById('hero-canvas');
+  const ctx = canvas.getContext('2d');
+  let w, h, pts = [];
+  function resize() {
+    w = canvas.width = canvas.offsetWidth;
+    h = canvas.height = canvas.offsetHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  for (let i = 0; i < 60; i++) {
+    pts.push({ x: Math.random() * 1600, y: Math.random() * 900, vx: (Math.random()-0.5)*0.3, vy: (Math.random()-0.5)*0.3 });
+  }
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    for (let p of pts) {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = w; if (p.x > w) p.x = 0;
+      if (p.y < 0) p.y = h; if (p.y > h) p.y = 0;
+    }
+    for (let i = 0; i < pts.length; i++) {
+      for (let j = i+1; j < pts.length; j++) {
+        let dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y;
+        let dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 160) {
+          ctx.beginPath();
+          ctx.strokeStyle = `rgba(184,255,42,${0.15 * (1 - dist/160)})`;
+          ctx.lineWidth = 0.5;
+          ctx.moveTo(pts[i].x, pts[i].y);
+          ctx.lineTo(pts[j].x, pts[j].y);
+          ctx.stroke();
+        }
+      }
+      ctx.beginPath();
+      ctx.fillStyle = 'rgba(184,255,42,0.4)';
+      ctx.arc(pts[i].x, pts[i].y, 1.5, 0, Math.PI*2);
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ── GALLERY ──
+const sketches = [
+  { day: 1,  title: "One color, one shape",           folder: "J1"  },
+  { day: 2,  title: "12 Principles of Animation",     folder: "J2"  },
+  { day: 3,  title: "Write GENUARY sans font",         folder: "J3"  },
+  { day: 4,  title: "Étoiles régulières (I)",         folder: "J4"  },
+  { day: 5,  title: "Étoiles régulières (II)",        folder: "J5"  },
+  { day: 6,  title: "Lights ON/OFF",                  folder: "J6"  },
+  { day: 7,  title: "Boolean Algebra",                folder: "J7"  },
+  { day: 8,  title: "A City",                         folder: "J8"  },
+  { day: 9,  title: "Crazy Automaton",                folder: "J9"  },
+  { day: 10, title: "Polar Coordinates",              folder: "J10" },
+  { day: 11, title: "Quine (self-replicating)",       folder: "J11" },
+  { day: 12, title: "Boxes Only",                     folder: "J12" },
+  { day: 13, title: "Self Portrait",                  folder: "J13" },
+  { day: 14, title: "Everything Fits Perfectly",      folder: "J14" },
+  { day: 15, title: "Shadow Only",                    folder: "J15" },
+  { day: 16, title: "Order and Disorder",             folder: "J16" },
+  { day: 17, title: "Wallpaper Group",                folder: "J17" },
+  { day: 18, title: "Unexpected Path",                folder: "J18" },
+  { day: 19, title: "16×16",                          folder: "J19" },
+  { day: 20, title: "One Line",                       folder: "J20" },
+  { day: 21, title: "Bauhaus Poster",                 folder: "J21" },
+  { day: 22, title: "Pen Plotter Ready",              folder: "J22" },
+  { day: 23, title: "Transparency",                   folder: "J23" },
+  { day: 24, title: "Perfectionist's Nightmare",      folder: "J24" },
+  { day: 25, title: "Organic Geometry",               folder: "J25" },
+  { day: 26, title: "Recursive Grids",                folder: "J26" },
+  { day: 27, title: "Lifeform",                       folder: "J27" },
+  { day: 28, title: "No Libraries, Only HTML",        folder: "J28" },
+  { day: 29, title: "Genetic Evolution",              folder: "J29" },
+  { day: 30, title: "It's Not a Bug, It's a Feature", folder: "J30" },
+  { day: 31, title: "GLSL Day (Shader simulation)",   folder: "J31" },
+];
+
+const gallery = document.getElementById('gallery');
+sketches.forEach(s => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <div class="card-thumb">
+      <iframe src="sketches/p5js/sketches/${s.folder}/index.html" title="Jour ${s.day}" loading="lazy"></iframe>
+      <div class="overlay"></div>
+    </div>
+    <div class="card-info">
+      <div class="card-day">// JOUR ${String(s.day).padStart(2,'0')}</div>
+      <div class="card-title">${s.title}</div>
+    </div>`;
+  card.onclick = () => openModal(s);
+  gallery.appendChild(card);
+});
+
+// ── MODAL ──
+let curCode = '';
+function openModal(s) {
+  document.getElementById('modal-day').textContent = `// JOUR ${String(s.day).padStart(2,'0')}`;
+  document.getElementById('modal-title').textContent = s.title;
+  document.getElementById('modal-frame').src = `sketches/p5js/sketches/${s.folder}/index.html`;
+  document.getElementById('code-block').classList.remove('open');
+  document.getElementById('modal').classList.add('open');
+  fetch(`sketches/p5js/sketches/${s.folder}/sketch.js`).then(r => r.text()).then(c => curCode = c);
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  document.getElementById('modal-frame').src = '';
+}
+function reloadFrame() {
+  const f = document.getElementById('modal-frame');
+  f.src = f.src;
+}
+function toggleCode() {
+  const b = document.getElementById('code-block');
+  if (b.classList.contains('open')) { b.classList.remove('open'); return; }
+  b.textContent = curCode || '// chargement...';
+  b.classList.add('open');
+}
+document.getElementById('modal').addEventListener('click', e => { if (e.target === document.getElementById('modal')) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// ── CHATBOT ──
+function toggleChat() {
+  const box = document.getElementById('chatbox');
+  const btn = document.getElementById('chat-toggle-btn');
+  box.classList.toggle('open');
+  btn.classList.toggle('active');
+}
+
+function askSug(btn) {
+  document.getElementById('chat-input').value = btn.textContent;
+  sendMsg();
+}
+
+const replies = [
+  { keys: ['favori','préféré','meilleur','top','aimes'], r: `Mon favori sans hésiter : Jour 26 — Recursive Grids. Une fonction qui se rappelle elle-même 5 niveaux de profondeur pour découper l'espace en grilles imbriquées. Mathématiquement élégant, visuellement hypnotique.` },
+  { keys: ['26','recursive','grille','grid'], r: `Jour 26 — Recursive Grids. drawGrid() se rappelle elle-même avec depth=5. À chaque niveau elle trace un carré, deux lignes, et plonge en récursion sur les cellules diagonales selon la parité du niveau. ~25 lignes de code pour quelque chose d'infini.` },
+  { keys: ['9','crazy','automaton','game of life','cellulaire'], r: `Jour 9 — Crazy Automaton. C'est du Game of Life version colorée. Chaque cellule survit si elle a 2-3 voisines, naît si elle en a exactement 3. La couleur évolue avec les générations. Si tout meurt, ça redémarre.` },
+  { keys: ['8','city','ville'], r: `Jour 8 — A City. Une skyline animée de nuit : bâtiments avec des fenêtres qui s'allument/éteignent aléatoirement, une lune, des étoiles qui clignotent, et des reflets dans l'eau. Chaque fenêtre a sa propre probabilité de "flickering".` },
+  { keys: ['31','glsl','shader','pixel'], r: `Jour 31 — GLSL Day. Sans GPU, le code simule un fragment shader en JavaScript pur avec loadPixels(). Chaque pixel est calculé à partir de fonctions sin/cos sur ses coordonnées UV normalisées. Lent mais authentique.` },
+  { keys: ['29','genetic','évolution','fitness'], r: `Jour 29 — Genetic Evolution. 8 polygones de 3 à 10 côtés. Toutes les 120 frames = nouvelle génération : mutation aléatoire du nombre de côtés, de la teinte HSB, du fitness. Une barre de progression montre l'adaptation.` },
+  { keys: ['16','order','disorder','ordre'], r: `Jour 16 — Order and Disorder. Canvas coupé en deux. À gauche : des lignes qui oscillent en harmonie parfaite (ondes sinus synchronisées). À droite : des particules chaotiques qui s'agitent avec des vélocités aléatoires.` },
+  { keys: ['combien','nombre','total'], r: `31 sketches. Un par jour, tout janvier 2026. Chaque jour avait un thème imposé par Genuary — une contrainte créative différente.` },
+  { keys: ['alain','qui','auteur'], r: `Alain Sliman, alias AlainZen. Étudiant IIM Digital School Paris. Il code de l'art génératif avec p5.js et la bibliothèque v3ga. GitHub : github.com/AlainZen` },
+  { keys: ['contact','email','mail'], r: `alainzensliman@gmail.com — ou github.com/AlainZen` },
+  { keys: ['p5','lib','bibliothèque','technologie'], r: `p5.js + la lib v3ga (init_trace.js) qui émule les commandes style BASIC années 80 : INIT, LPRINT, TRACE. Les sketches animés utilisent directement le draw() de p5.js.` },
+  { keys: ['genuary','quoi','what','projet'], r: `Genuary est un défi créatif annuel en janvier. Un thème imposé chaque jour, un sketch génératif en réponse. Croisement entre code, maths et esthétique. genuary.art` },
+  { keys: ['salut','bonjour','hello','yo','coucou'], r: `Yo ! Je suis le bot hardcodé de ce site. Pas d'IA, que du if/else. Je connais les 31 sketches, le code, l'auteur. Qu'est-ce que tu veux savoir ?` },
+];
+
+let defIdx = 0;
+const defaults = [
+  `Je suis un bot basique — pose-moi une question sur un sketch ("Jour 9", "Jour 26"), sur l'auteur, ou sur le projet.`,
+  `Essaie "ton favori ?" ou "Jour 31" ou "c'est quoi Genuary". Je suis limité mais efficace.`,
+  `Je capte pas. Reformule ? Genre "Jour 8", "contact", "combien de sketches".`
+];
+
+function botReply(txt) {
+  const t = txt.toLowerCase();
+  for (const {keys, r} of replies) if (keys.some(k => t.includes(k))) return r;
+  return defaults[defIdx++ % defaults.length];
+}
+
+function addMsg(text, type) {
+  const msgs = document.getElementById('chat-msgs');
+  const div = document.createElement('div');
+  div.className = `msg ${type}`;
+  div.textContent = text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return div;
+}
+
+function sendMsg() {
+  const inp = document.getElementById('chat-input');
+  const val = inp.value.trim();
+  if (!val) return;
+  addMsg(val, 'user');
+  inp.value = '';
+
+  // Typing indicator
+  const msgs = document.getElementById('chat-msgs');
+  const typing = document.createElement('div');
+  typing.className = 'typing';
+  typing.innerHTML = '<span></span><span></span><span></span>';
+  msgs.appendChild(typing);
+  msgs.scrollTop = msgs.scrollHeight;
+
+  setTimeout(() => {
+    typing.remove();
+    addMsg(botReply(val), 'bot');
+  }, 600 + Math.random() * 400);
+}
+</script>
+</body>
+</html>
